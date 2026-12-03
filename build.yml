@@ -1,0 +1,98 @@
+name: Build APK + Web
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # ---------------- 안드로이드 앱 (APK) ----------------
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 압축 파일로 올렸으면 풀기
+        run: |
+          ZIP=$(ls *.zip 2>/dev/null | head -n 1 || true)
+          if [ -n "$ZIP" ]; then
+            unzip -o -q "$ZIP" -d _unzipped
+            SRC=_unzipped
+            if [ -d _unzipped/math_repeat ]; then SRC=_unzipped/math_repeat; fi
+            cp -a "$SRC"/. .
+            rm -rf _unzipped
+          fi
+          if [ -f google-services.json ]; then mkdir -p android/app && cp google-services.json android/app/google-services.json; fi
+          ls -la
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.38.x
+          cache: true
+      - name: 기본 파일 만들기 (이미 있는 파일은 그대로 둠)
+        run: flutter create --org kr.mathrepeat --project-name math_repeat --platforms android,web .
+      - name: 안드로이드 빌드 설정 맞추기 (서명키, 인터넷 권한)
+        run: python3 tool/patch_android.py
+      - name: 패키지 받기
+        run: flutter pub get
+      - name: 코드 검사
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        continue-on-error: true
+      - name: 앱 아이콘 만들기
+        run: dart run flutter_launcher_icons
+        continue-on-error: true
+      - name: APK 만들기
+        run: flutter build apk --release
+      - name: APK 내려받기 파일로 올리기
+        uses: actions/upload-artifact@v4
+        with:
+          name: math-repeat-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  # ---------------- 웹앱 → GitHub Pages ----------------
+  web:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 압축 파일로 올렸으면 풀기
+        run: |
+          ZIP=$(ls *.zip 2>/dev/null | head -n 1 || true)
+          if [ -n "$ZIP" ]; then
+            unzip -o -q "$ZIP" -d _unzipped
+            SRC=_unzipped
+            if [ -d _unzipped/math_repeat ]; then SRC=_unzipped/math_repeat; fi
+            cp -a "$SRC"/. .
+            rm -rf _unzipped
+          fi
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.38.x
+          cache: true
+      - name: 기본 파일 만들기
+        run: flutter create --org kr.mathrepeat --project-name math_repeat --platforms android,web .
+      - name: 웹 설정 (앱 이름·색)
+        run: python3 tool/patch_web.py
+      - name: 패키지 받기
+        run: flutter pub get
+      - name: 앱 아이콘 만들기
+        run: dart run flutter_launcher_icons
+        continue-on-error: true
+      - name: 웹앱 만들기
+        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+      - name: GitHub Pages 에 배포
+        id: deploy
+        uses: actions/deploy-pages@v4
