@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "156427007047",
+    "project_id": "mathgen-f5f9d",
+    "storage_bucket": "mathgen-f5f9d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:156427007047:android:29a0d2fbb5cbb57636ad62",
+        "android_client_info": {
+          "package_name": "kr.mathrepeat.math_repeat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBKZ2v69J-o8NTO2YhWhdfgZ0QA5g2PQjs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
