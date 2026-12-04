@@ -12,7 +12,20 @@
           "package_name": "kr.mathrepeat.math_repeat"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "156427007047-gl44cr620f8ll6ioujodtftt82qdvlcn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "kr.mathrepeat.math_repeat",
+            "certificate_hash": "07c0be7d8dbd0930d70d1c3ae72240459171c638"
+          }
+        },
+        {
+          "client_id": "156427007047-mvtutt7o4pdfifku01kjchll96dde336.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBKZ2v69J-o8NTO2YhWhdfgZ0QA5g2PQjs"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "156427007047-mvtutt7o4pdfifku01kjchll96dde336.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
