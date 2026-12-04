@@ -6,8 +6,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   # ---------------- 안드로이드 앱 (APK) ----------------
@@ -56,12 +54,9 @@ jobs:
           name: math-repeat-apk
           path: build/app/outputs/flutter-apk/app-release.apk
 
-  # ---------------- 웹앱 → GitHub Pages ----------------
+  # ---------------- 웹앱 → Firebase Hosting (로그인과 같은 주소) ----------------
   web:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: 압축 파일로 올렸으면 풀기
@@ -81,7 +76,8 @@ jobs:
           cache: true
       - name: 기본 파일 만들기
         run: flutter create --org kr.mathrepeat --project-name math_repeat --platforms android,web .
-      - name: 웹 설정 (앱 이름·색)
+      - name: 웹 설정 (Firebase 웹 설정, 앱 이름·색)
+        id: cfg
         run: python3 tool/patch_web.py
       - name: 패키지 받기
         run: flutter pub get
@@ -89,10 +85,30 @@ jobs:
         run: dart run flutter_launcher_icons
         continue-on-error: true
       - name: 웹앱 만들기
-        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: build/web
-      - name: GitHub Pages 에 배포
-        id: deploy
-        uses: actions/deploy-pages@v4
+        run: flutter build web --release
+      - name: 배포 키 준비 (저장소 Secrets 의 FIREBASE_SERVICE_ACCOUNT)
+        id: key
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$SA" ] && [ -n "${{ steps.cfg.outputs.project_id }}" ]; then
+            printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Settings → Secrets and variables → Actions 에 FIREBASE_SERVICE_ACCOUNT 가 없어서 웹앱을 올리지 못했어요."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+      - name: Firebase Hosting 에 배포
+        if: steps.key.outputs.ok == 'true'
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          PROJECT: ${{ steps.cfg.outputs.project_id }}
+        run: |
+          npx --yes firebase-tools@latest deploy --only hosting --project "$PROJECT" --non-interactive
+          {
+            echo "## 웹앱 주소"
+            echo ""
+            echo "https://$PROJECT.firebaseapp.com"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "웹앱 주소: https://$PROJECT.firebaseapp.com"
