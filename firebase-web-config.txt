@@ -1,0 +1,9 @@
+const firebaseConfig = {
+  apiKey: "AIzaSyCyDCYeii0C19Q5JmVnzRVdA_vfOpAcOnw",
+  authDomain: "mathgen-f5f9d.firebaseapp.com",
+  projectId: "mathgen-f5f9d",
+  storageBucket: "mathgen-f5f9d.firebasestorage.app",
+  messagingSenderId: "156427007047",
+  appId: "1:156427007047:web:b9ebeea45e3a8bdf36ad62",
+  measurementId: "G-T2ZWK5B1CK"
+};
